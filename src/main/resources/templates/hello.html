@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <head>
         <title>Logged user</title>
     </head>
     <body>
-      <h1 th:inline="text">Hello [[${#httpServletRequest.remoteUser}]]!</h1>
+      <h1>Hello <span sec:authentication="name">user</span>!</h1>
       <h1 th:inline="text">Your Session ID:  <strong th:text="${sessionID}"/> </h1>    
         <form th:action="@{/logout}" method="post">
             <input type="submit" value="Sign Out"/>
