@@ -13,36 +13,26 @@
 
 package com.boaglio.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
+import jakarta.servlet.DispatcherType;
+
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.annotation.Order;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-@Order(SecurityProperties.ACCESS_OVERRIDE_ORDER)
-public class SecureConfig extends WebSecurityConfigurerAdapter {
+public class SecureConfig {
 
-	@Autowired
-	private CustomAuthenticationProvider authProvider;
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http,CustomAuthenticationProvider authProvider,
+			CustomLogoutSuccessHandler logoutSuccessHandler) throws Exception {
+		http.authenticationProvider(authProvider)
+			.authorizeHttpRequests(requests -> requests
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+				.anyRequest().fullyAuthenticated())
+			.formLogin(login -> login.loginPage("/login").failureUrl("/login?error").permitAll())
+			.logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler).permitAll());
+		return http.build();
+	}
 
-	@Autowired
-	private CustomLogoutSuccessHandler logoutSuccessHandler;
-	
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.authorizeRequests().anyRequest().fullyAuthenticated().and().formLogin().loginPage("/login")
-		.failureUrl("/login?error").permitAll().and().logout().permitAll();
-		
-		//logout configuration
-        http.logout().logoutUrl("/logout").logoutSuccessHandler(logoutSuccessHandler); 
-	}
- 
-	@Override
-	protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-		auth.authenticationProvider(authProvider);
-	}
- 
 }

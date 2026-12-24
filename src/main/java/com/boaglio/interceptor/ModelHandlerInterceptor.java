@@ -1,16 +1,16 @@
 package com.boaglio.interceptor;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 import com.boaglio.cache.CacheManager;
 
-public class ModelHandlerInterceptor extends HandlerInterceptorAdapter {
+public class ModelHandlerInterceptor implements HandlerInterceptor {
 
 	
 	@Override
